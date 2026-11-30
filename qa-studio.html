@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VeriCorpus // QA & CSV-to-JSONL Studio</title>
+  <style>
+    body { background: #0b0f19; color: #f8fafc; font-family: system-ui, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 20px; }
+    h1 { font-size: 1.6rem; margin-bottom: 4px; }
+    .tag { color: #10b981; font-size: 0.8rem; font-weight: 700; letter-spacing: 1.5px; }
+    .dropzone { border: 2px dashed #10b981; background: #111827; padding: 36px; text-align: center; border-radius: 12px; margin: 24px 0; cursor: pointer; transition: background 0.2s ease, box-shadow 0.2s ease; }
+    .dropzone:hover { background: #131c31; box-shadow: 0 0 24px rgba(16, 185, 129, 0.15); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .card { background: #111827; border: 1px solid #1e293b; padding: 16px; border-radius: 10px; }
+    .card span { display: block; font-size: 1.6rem; font-weight: 800; color: #10b981; }
+    .flag { background: rgba(239, 68, 68, 0.12); border-left: 3px solid #ef4444; padding: 8px 12px; margin: 6px 0; font-size: 0.9rem; }
+    button { background: #10b981; color: #0b0f19; border: none; padding: 12px 20px; font-weight: 700; border-radius: 8px; cursor: pointer; margin-right: 10px; transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
+    button:hover { background: #34d399; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(16, 185, 129, 0.45); }
+    button.sec { background: #1e293b; color: #f8fafc; border: 1px solid #10b981; }
+    button.sec:hover { background: #10b981; color: #0b0f19; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.45); }
+    pre { background: #111827; border: 1px solid #1e293b; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="tag">VERICORPUS // LAYER-2 AUTOMATED QA ENGINE</div>
+  <h1>CSV-to-JSONL Converter &amp; SLA Validator</h1>
+  <p style="color:#94a3b8;">Upload any Pod Lead <strong>.csv</strong> or <strong>.jsonl</strong> batch to verify schema keys, deduplicate IDs, and enforce 99%+ IAA SLA.</p>
+
+  <div class="dropzone" onclick="document.getElementById('fileInput').click()">
+    <strong>Click to Upload .CSV or .JSONL Batch</strong>
+    <p style="color:#94a3b8; font-size:0.85rem; margin:6px 0 0;">Required fields: task_id, domain, prompt, reasoning_trace, final_response, iaa_score</p>
+    <input type="file" id="fileInput" accept=".csv,.jsonl" hidden />
+  </div>
+
+  <div>
+    <button onclick="downloadTemplate()">Download Sample CSV Template</button>
+    <button class="sec" id="dlBtn" style="display:none;" onclick="downloadCleanJSONL()">Download Validated .JSONL</button>
+  </div>
+
+  <div class="stats" style="margin-top:20px;">
+    <div class="card">Total Rows<span id="total">0</span></div>
+    <div class="card">Passed 99%+ SLA<span id="passed">0</span></div>
+    <div class="card">Flagged Rows<span id="flagged" style="color:#ef4444;">0</span></div>
+  </div>
+
+  <div id="flagsList"></div>
+  <pre id="preview">Upload a file or click "Download Sample CSV Template" to test...</pre>
+
+  <script>
+    const REQ = ["task_id", "domain", "prompt", "reasoning_trace", "final_response", "iaa_score"];
+    let validLines = [];
+
+    function parseCSV(text) {
+      const rows = []; let row = [], val = "", q = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text.charAt(i), n = text.charAt(i + 1);
+        if (c === '"' && q && n === '"') { val += '"'; i++; }
+        else if (c === '"') { q = !q; }
+        else if (c === "," && !q) { row.push(val.trim()); val = ""; }
+        else if ((c === "\n" || c === "\r") && !q) {
+          if (c === "\r" && n === "\n") i++;
+          row.push(val.trim()); if (row.some(Boolean)) rows.push(row);
+          row = []; val = "";
+        } else { val += c; }
+      }
+      if (val || row.length) { row.push(val.trim()); rows.push(row); }
+      const headers = rows.shift();
+      return rows.map(r => Object.fromEntries(headers.map((h, i) => [h, r.at(i) || ""])));
+    }
+
+    document.getElementById("fileInput").addEventListener("change", e => {
+      const file = e.target.files.item(0);
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rows = file.name.endsWith(".csv")
+          ? parseCSV(reader.result)
+          : reader.result.trim().split(/\r?\n/).map(l => JSON.parse(l));
+        runQA(rows);
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    function runQA(rows) {
+      validLines = [];
+      const seen = new Set(), flags = [];
+      rows.forEach((r, idx) => {
+        const n = idx + 1, rowErrs = [];
+        REQ.forEach(k => { if (!r[k] || !String(r[k]).trim()) rowErrs.push("Missing/empty '" + k + "'"); });
+        if (seen.has(r.task_id)) rowErrs.push("Duplicate task_id '" + r.task_id + "'");
+        seen.add(r.task_id);
+        if (parseFloat(r.iaa_score) < 0.99) rowErrs.push("IAA " + r.iaa_score + " < 0.99 SLA");
+        if (rowErrs.length) flags.push("Row " + n + " (" + (r.task_id || "NO_ID") + "): " + rowErrs.join(" | "));
+        else validLines.push(JSON.stringify(r));
+      });
+      document.getElementById("total").textContent = rows.length;
+      document.getElementById("passed").textContent = validLines.length;
+      document.getElementById("flagged").textContent = flags.length;
+      document.getElementById("flagsList").innerHTML = flags.map(f => "<div class='flag'>[FLAG] " + f + "</div>").join("");
+      document.getElementById("preview").textContent = validLines.slice(0, 3).join("\n") || "No valid rows passed SLA.";
+      document.getElementById("dlBtn").style.display = validLines.length ? "inline-block" : "none";
+    }
+
+    function downloadTemplate() {
+      const csv = 'task_id,domain,prompt,reasoning_trace,final_response,iaa_score\n' +
+        'VC-RX-001,Rx_Pharmacy,"Stage 4 CKD on Metformin 1000mg","Step 1: Contraindicated at eGFR < 30.","Discontinue Metformin.",0.995\n' +
+        'VC-RX-002,Rx_Pharmacy,"Pediatric amoxicillin check","","Verify weight mg/kg.",0.970';
+      triggerDownload(csv, "vericorpus_pod_template.csv");
+    }
+
+    function downloadCleanJSONL() {
+      triggerDownload(validLines.join("\n"), "vericorpus_validated.jsonl");
+    }
+
+    function triggerDownload(content, filename) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
+      a.download = filename;
+      a.click();
+    }
+  </script>
+</body>
+</html>
