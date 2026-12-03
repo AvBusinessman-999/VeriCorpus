@@ -30,7 +30,7 @@
 
   <main>
     <section class="hero">
-      <span class="badge">Enterprise AI Data Infrastructure</span>
+      <span class="badge"><span id="vc-rotating-pill">Enterprise AI Data Infrastructure</span></span>
       <h1>99% Human-Verified AI Training Data in 24–72 Hours.</h1>
       <p>We deploy pre-vetted specialist pods across Clinical Healthcare, Finance, Software Engineering, and Indic NLP to deliver QA-verified RLHF, SFT, and red-teaming datasets—at 60% lower cost than Silicon Valley vendors.</p>
       <a href="#pilot" class="cta-btn">Request Free 20-Row Pilot</a>
@@ -301,5 +301,88 @@
           </form>
     </section>
   </main>
+
+
+<div id="vc-cursor-glow"></div>
+<script>
+  // 1. Smooth interactive ambient spotlight following cursor
+  const glow = document.getElementById("vc-cursor-glow");
+  window.addEventListener("mousemove", (e) => {
+    glow.style.left = e.clientX + "px";
+    glow.style.top = e.clientY + "px";
+  });
+
+  // 2. Lightweight floating neural/data nodes inside the Hero section
+  const hero = document.querySelector("header, nav, .navbar, .nav, [class*='nav'], [class*='header']"); if (hero) { hero.style.position = "sticky"; hero.style.top = "0"; hero.style.zIndex = "50"; hero.style.backdropFilter = "blur(12px)"; }
+  if (hero) {
+    
+    const canvas = document.createElement("canvas");
+    canvas.id = "vc-hero-canvas";
+    hero.prepend(canvas);
+    const ctx = canvas.getContext("2d");
+    let w, h, pts;
+    const resize = () => {
+      w = canvas.width = hero.offsetWidth;
+      h = canvas.height = hero.offsetHeight;
+      pts = Array.from({ length: 28 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.8 + 0.8
+      }));
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      pts.forEach((p, i) => {
+        p.x = (p.x + p.vx + w) % w;
+        p.y = (p.y + p.vy + h) % h;
+        ctx.fillStyle = "rgba(16, 185, 129, 0.35)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        for (let j = i + 1; j < pts.length; j++) {
+          const q = pts[j];
+          const d = Math.hypot(p.x - q.x, p.y - q.y);
+          if (d < 120) {
+            ctx.strokeStyle = `rgba(16, 185, 129, ${(1 - d / 120) * 0.14})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.stroke();
+          }
+        }
+      });
+      requestAnimationFrame(draw);
+    };
+    draw();
+  }
+</script>
+
+<script>
+  (() => {
+    const pill = document.getElementById("vc-rotating-pill");
+    if (!pill) return;
+    const phrases = [
+      "Enterprise AI Data Infrastructure",
+      "Domain-Verified SFT & RLHF Pipelines",
+      "Clinical Pharmacy & Dental OCR Pods",
+      "CA Tax & Regulatory Reasoning Data",
+      "99%+ Inter-Annotator Agreement SLA"
+    ];
+    let idx = 0;
+    setInterval(() => {
+      pill.classList.add("vc-fade-out");
+      setTimeout(() => {
+        idx = (idx + 1) % phrases.length;
+        pill.textContent = phrases[idx];
+        pill.classList.remove("vc-fade-out");
+      }, 350);
+    }, 2800);
+  })();
+</script>
 </body>
 </html>
