@@ -118,5 +118,64 @@
       </div>
     </aside>
   </main>
+
+<script>
+(() => {
+  // 1. Live Search Bar filtering across all sprint cards
+  const search = document.querySelector("input[type='text'], input[type='search'], input");
+  const cards = Array.from(document.querySelectorAll("main article, main .card, section > div > div")).filter(el => el.querySelector("h3, h4"));
+  if (search) {
+    search.addEventListener("input", () => {
+      const q = search.value.toLowerCase();
+      cards.forEach(c => c.style.display = c.textContent.toLowerCase().includes(q) ? "" : "none");
+    });
+  }
+
+  // 2. Wire Top Action Buttons ("New Sprint", "Upload Schema", "Export QA")
+  document.querySelectorAll("button").forEach(btn => {
+    const label = btn.textContent.trim();
+    if (label.includes("New Sprint")) {
+      btn.onclick = () => {
+        const title = prompt("Enter New Dataset Sprint Name (e.g., Pediatric Renal Dosing SFT):");
+        if (!title) return;
+        const pod = prompt("Assign Pod (Rx Pod, BDS Pod, CA Pod, Data Pod):", "Rx Pod") || "Rx Pod";
+        const grid = cards[0]?.parentElement;
+        if (grid) {
+          const card = cards[0].cloneNode(true);
+          card.querySelector("h3, h4").textContent = title;
+          const desc = card.querySelector("p");
+          if (desc) desc.textContent = "Custom enterprise evaluation batch queued for 99%+ IAA specialist verification.";
+          const tag = card.querySelector("span, small, div:last-child");
+          if (tag) tag.textContent = pod + " • Active";
+          grid.prepend(card);
+        }
+      };
+    } else if (label.includes("Upload Schema")) {
+      btn.onclick = () => window.location.href = "qa-studio.html";
+    } else if (label.includes("Export QA")) {
+      btn.onclick = () => {
+        const batches = JSON.parse(localStorage.getItem("vc_live_batches") || "[]");
+        const out = batches.length ? JSON.stringify(batches, null, 2) : '{"batch_id":"VC-DEMO-01","status":"99.4% IAA Verified","ready_for_sft":true}';
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([out], { type: "application/json" }));
+        a.download = "vericorpus_qa_audit_report.json";
+        a.click();
+      };
+    }
+  });
+
+  // 3. Left Sidebar Navigation Active Highlighting & Quick Feedback
+  document.querySelectorAll("aside a, nav a, aside li, aside button").forEach(item => {
+    item.style.cursor = "pointer";
+    item.onclick = (e) => {
+      if (item.getAttribute("href")?.endsWith(".html")) return;
+      e.preventDefault();
+      document.querySelectorAll("aside a, nav a, aside li, aside button").forEach(el => el.style.borderColor = "transparent");
+      item.style.border = "1px solid #10b981";
+      item.style.borderRadius = "8px";
+    };
+  });
+})();
+</script>
 </body>
 </html>

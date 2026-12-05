@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriCorpus | Founder Ops Authentication</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, sans-serif; }
+    body { background: #0b0f19; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: #111827; border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 14px; padding: 36px; width: 100%; max-width: 400px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+    .badge { display: inline-block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #10b981; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 10px; border-radius: 999px; margin-bottom: 16px; }
+    h1 { font-size: 22px; margin-bottom: 8px; }
+    p { font-size: 14px; color: #94a3b8; margin-bottom: 24px; line-height: 1.5; }
+    input { width: 100%; padding: 12px 14px; background: #0b0f19; border: 1px solid #1e293b; border-radius: 8px; color: #f8fafc; font-size: 14px; margin-bottom: 14px; outline: none; }
+    input:focus { border-color: #10b981; }
+    button { width: 100%; padding: 12px; background: #10b981; color: #052e16; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; transition: opacity 0.2s; }
+    button:hover { opacity: 0.9; }
+    .err { color: #f87171; font-size: 13px; margin-top: 12px; display: none; }
+    .back { display: block; text-align: center; margin-top: 18px; font-size: 13px; color: #64748b; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">Zero-Leakage Gate</span>
+    <h1>Founder Ops Console</h1>
+    <p>Restricted institutional telemetry & pod orchestration. Enter your Founder Passkey.</p>
+    <form id="authForm">
+      <input type="password" id="passkey" placeholder="Enter Founder Passkey" required autocomplete="current-password" />
+      <button type="submit" id="btn">Authenticate Session</button>
+      <div class="err" id="err">Access Denied: Invalid Founder Passkey.</div>
+    </form>
+    <a href="/" class="back">&larr; Return to VeriCorpus</a>
+  </div>
+  <script>
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn');
+      const err = document.getElementById('err');
+      err.style.display = 'none';
+      btn.textContent = 'Verifying...';
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passkey: document.getElementById('passkey').value })
+      });
+      if (res.ok) {
+        window.location.href = '/console';
+      } else {
+        err.style.display = 'block';
+        btn.textContent = 'Authenticate Session';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/console", "destination": "/api/console" },
+    { "source": "/dashboard.html", "destination": "/api/console" }
+  ]
+}
