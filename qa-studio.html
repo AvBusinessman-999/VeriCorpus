@@ -109,7 +109,7 @@
     }
 
     function downloadCleanJSONL() {
-      triggerDownload(validLines.join("\n"), "vericorpus_validated.jsonl");
+      const batches=JSON.parse(localStorage.getItem("vc_live_batches")||"[]");batches.unshift({rows:validLines.length,time:new Date().toLocaleTimeString()});localStorage.setItem("vc_live_batches",JSON.stringify(batches));triggerDownload(validLines.join("\n"), "vericorpus_validated.jsonl");
     }
 
     function triggerDownload(content, filename) {
