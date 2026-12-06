@@ -417,6 +417,7 @@
       <p class="vc-pilot-sub">Test VeriCorpus on your exact schema before committing budget. Receive 20 domain-verified JSONL rows backed by our 99%+ IAA SLA.</p>
 
       <form id="vcPilotForm" class="pilot-form">
+        <input type="hidden" id="vcTier" name="tier" value="20-Row Validation Pilot" />
         <div class="vc-field">
           <label for="email">Work Email</label>
           <input type="email" id="email" name="email" placeholder="founder@company.ai" required />
@@ -554,6 +555,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          tier: document.getElementById("vcTier") ? document.getElementById("vcTier").value : "20-Row Validation Pilot",
           email: document.getElementById("email").value,
           domain: document.getElementById("domain").value,
           rows: document.getElementById("rows").value,
@@ -577,5 +579,77 @@
     }
   });
 })();
-</script></body>
+</script><script>
+(() => {
+  const configs = {
+    pilot: {
+      tier: "20-Row Validation Pilot",
+      eyebrow: "Zero-Cost Calibration Sprint • 24–48h Turnaround",
+      title: "Request your free 20-row pilot.",
+      sub: "Test VeriCorpus on your exact schema before committing budget. Receive 20 domain-verified JSONL rows backed by our 99%+ IAA SLA.",
+      rows: 20,
+      btn: "Request Free 20-Row Pilot →",
+      placeholder: "Describe your 20-row SFT, RLHF, or red-teaming test schema..."
+    },
+    sprint: {
+      tier: "Dedicated Sprint Batch (1,000+ Rows)",
+      eyebrow: "Fixed-Scope Production Batch • 72h Delivery SLA",
+      title: "Request a Dedicated Sprint Quote.",
+      sub: "Rapid, fixed-scope dataset production with dual-layer specialist + QA lead sign-off at up to 60% lower cost than US/EU vendors.",
+      rows: 1000,
+      btn: "Request Custom Sprint Quote →",
+      placeholder: "Specify target row count (1,000+), rubric complexity, and delivery deadline..."
+    },
+    enterprise: {
+      tier: "Managed Enterprise Pod (Monthly SLA)",
+      eyebrow: "Dedicated Multi-Domain Bench • 24h Priority SLA",
+      title: "Book a Managed Enterprise Pod.",
+      sub: "Continuous weekly RLHF, SFT, and evaluation pipelines with custom rubric engineering, Slack war-room, and full IP indemnification.",
+      rows: 5000,
+      btn: "Book Pod Allocation Call →",
+      placeholder: "Share monthly pipeline volume, required specialist credentials, and security/NDA requirements..."
+    }
+  };
+
+  function activateTier(key) {
+    const cfg = configs[key];
+    if (!cfg) return;
+    const tierInput = document.getElementById("vcTier");
+    const eyebrow = document.querySelector(".vc-pilot-eyebrow");
+    const title = document.querySelector(".vc-pilot-title");
+    const sub = document.querySelector(".vc-pilot-sub");
+    const rows = document.getElementById("rows");
+    const btn = document.getElementById("vcPilotBtn");
+    const brief = document.getElementById("brief");
+    const card = document.querySelector(".vc-pilot-card");
+
+    if (tierInput) tierInput.value = cfg.tier;
+    if (eyebrow) eyebrow.textContent = cfg.eyebrow;
+    if (title) title.textContent = cfg.title;
+    if (sub) sub.textContent = cfg.sub;
+    if (rows) rows.value = cfg.rows;
+    if (btn) btn.textContent = cfg.btn;
+    if (brief) brief.placeholder = cfg.placeholder;
+
+    const target = document.getElementById("pilot");
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (card) {
+      card.style.boxShadow = "0 0 0 2px #10b981, 0 24px 60px rgba(16, 185, 129, 0.25)";
+      setTimeout(() => { card.style.boxShadow = ""; }, 1200);
+    }
+  }
+
+  document.querySelectorAll("a, button").forEach(el => {
+    const txt = (el.textContent || "").trim();
+    if (/Claim Free 20-Row Pilot/i.test(txt)) {
+      el.addEventListener("click", (e) => { e.preventDefault(); activateTier("pilot"); });
+    } else if (/Request Sprint Quote/i.test(txt)) {
+      el.addEventListener("click", (e) => { e.preventDefault(); activateTier("sprint"); });
+    } else if (/Book Pod Allocation/i.test(txt)) {
+      el.addEventListener("click", (e) => { e.preventDefault(); activateTier("enterprise"); });
+    }
+  });
+})();
+</script>
+</body>
 </html>

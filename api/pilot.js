@@ -4,7 +4,7 @@ const path = require('path');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { email, domain, rows, criteria } = req.body || {};
+  const { email, domain, rows, criteria, tier } = req.body || {};
   if (!email || !email.includes('@')) {
     return res.status(400).json({ error: 'Please enter a valid work email.' });
   }
@@ -13,6 +13,7 @@ module.exports = async (req, res) => {
     id: 'VC-PILOT-' + Date.now().toString(36).toUpperCase(),
     timestamp: new Date().toISOString(),
     email: String(email).trim(),
+    tier: String(tier || '20-Row Validation Pilot').trim(),
     domain: String(domain || 'General').trim(),
     rows: Number(rows) || 20,
     criteria: String(criteria || '').trim().slice(0, 2000),
@@ -36,7 +37,7 @@ module.exports = async (req, res) => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          content: `🚀 **New VeriCorpus Pilot Request (${lead.id})**\n• **Email:** ${lead.email}\n• **Domain:** ${lead.domain}\n• **Est. Volume:** ${lead.rows} rows\n• **Criteria:** ${lead.criteria || 'N/A'}`
+          content: `🚀 **New VeriCorpus Pilot Request (${lead.id})**\n• **Email:** ${lead.email}\n• **Tier:** ${lead.tier}\n• **Domain:** ${lead.domain}\n• **Est. Volume:** ${lead.rows} rows\n• **Criteria:** ${lead.criteria || 'N/A'}`
         })
       });
     } catch (_) {}
