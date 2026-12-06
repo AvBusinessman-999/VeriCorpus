@@ -274,32 +274,186 @@
   </div>
 </section>
 
-    <section id="pilot" class="pilot-section">
-      <h2>Request your free 20-row pilot.</h2>
-      <form class="pilot-form" action="#" method="POST">
-        <div class="form-group">
-      <label for="email"> <input type="email" id="email" name="email" placeholder="founder@company.ai" required>
-      </div>
-      <div>
-        <label for="domain"><select id="domain" name="domain">
-          <option>Clinical Pharmacy & Drug Safety</option>
-          <option>Dental & Surgical Diagnostics</option>
-          <option>Indian Tax & Financial Reasoning</option>
-          <option>Code & Indic Multilingual NLP</option>
-          </select>
+      <section id="pilot" class="pilot-section" style="padding: 96px 20px; position: relative;">
+    <style>
+      .vc-pilot-card {
+        max-width: 640px;
+        margin: 0 auto;
+        background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(11, 15, 25, 0.98) 100%);
+        border: 1px solid rgba(16, 185, 129, 0.22);
+        border-radius: 16px;
+        padding: 40px 36px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      }
+      .vc-pilot-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #10b981;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.28);
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 16px;
+      }
+      .vc-pilot-title {
+        font-size: 30px;
+        font-weight: 700;
+        color: #f8fafc;
+        margin: 0 0 10px 0;
+        letter-spacing: -0.02em;
+      }
+      .vc-pilot-sub {
+        font-size: 14.5px;
+        color: #94a3b8;
+        margin: 0 0 28px 0;
+        line-height: 1.55;
+      }
+      .vc-pilot-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 600px) {
+        .vc-pilot-card { padding: 28px 20px; }
+        .vc-pilot-grid { grid-template-columns: 1fr; }
+      }
+      .vc-field {
+        margin-bottom: 18px;
+        text-align: left;
+      }
+      .vc-field label {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #cbd5e1;
+        margin-bottom: 7px;
+        letter-spacing: 0.01em;
+      }
+      .vc-field input,
+      .vc-field select,
+      .vc-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        background: #0b0f19;
+        border: 1px solid #1e293b;
+        border-radius: 10px;
+        padding: 12px 14px;
+        color: #f8fafc;
+        font-size: 14px;
+        font-family: inherit;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        outline: none;
+      }
+      .vc-field input:focus,
+      .vc-field select:focus,
+      .vc-field textarea:focus {
+        border-color: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+      }
+      .vc-pilot-submit {
+        width: 100%;
+        padding: 14px 20px;
+        background: #10b981;
+        color: #052e16;
+        font-weight: 700;
+        font-size: 15px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        margin-top: 4px;
+      }
+      .vc-pilot-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+      }
+      .vc-pilot-submit:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .vc-pilot-trust {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(30, 41, 59, 0.8);
+        font-size: 12px;
+        color: #64748b;
+      }
+      .vc-pilot-status {
+        display: none;
+        margin-top: 16px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+      .vc-pilot-status.ok {
+        display: block;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        color: #a7f3d0;
+      }
+      .vc-pilot-status.err {
+        display: block;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.35);
+        color: #fca5a5;
+      }
+    </style>
+
+    <div class="vc-pilot-card">
+      <div class="vc-pilot-eyebrow">Zero-Cost Calibration Sprint • 24–48h Turnaround</div>
+      <h2 class="vc-pilot-title">Request your free 20-row pilot.</h2>
+      <p class="vc-pilot-sub">Test VeriCorpus on your exact schema before committing budget. Receive 20 domain-verified JSONL rows backed by our 99%+ IAA SLA.</p>
+
+      <form id="vcPilotForm" class="pilot-form">
+        <div class="vc-field">
+          <label for="email">Work Email</label>
+          <input type="email" id="email" name="email" placeholder="founder@company.ai" required />
         </div>
-        <div class="form-group">
-          <label for="rows">
-             <input type="number" id="rows" name="rows" value="100" min="20" max="50000">
+
+        <div class="vc-pilot-grid">
+          <div class="vc-field">
+            <label for="domain">Specialist Pod Domain</label>
+            <select id="domain" name="domain">
+              <option>Clinical Pharmacy &amp; Drug Safety</option>
+              <option>Dental &amp; Surgical Diagnostics</option>
+              <option>Indian Tax &amp; Financial Reasoning</option>
+              <option>Code &amp; Indic Multilingual NLP</option>
+            </select>
           </div>
-          <div>
-            <label for="brief">
-              <textarea id="brief" minlength="20" maxlength="500" name="brief" rows="4" placeholder="Describe your SFT, RLHF, or red-teaming criteria..."></textarea>
-            </div>
-              <button type="submit" class="cta-btn">Generate Free Pilot Sample</button>
-          </fieldset>
-          </form>
-    </section>
+
+          <div class="vc-field">
+            <label for="rows">Est. Full Sprint Volume (Rows)</label>
+            <input type="number" id="rows" name="rows" value="500" min="20" max="50000" step="10" />
+          </div>
+        </div>
+
+        <div class="vc-field">
+          <label for="brief">Task Schema &amp; QA Rubric</label>
+          <textarea id="brief" name="brief" rows="4" maxlength="1500" placeholder="Describe your SFT, RLHF, multimodal OCR, or red-teaming criteria..."></textarea>
+        </div>
+
+        <button type="submit" id="vcPilotBtn" class="vc-pilot-submit">Request Free 20-Row Pilot &rarr;</button>
+        <div id="vcPilotStatus" class="vc-pilot-status"></div>
+
+        <div class="vc-pilot-trust">
+          <span>&#128274; Mutual NDA &amp; Zero-Leakage Pod Isolation</span>
+          <span>&#9889; 99%+ IAA SLA Guarantee</span>
+        </div>
+      </form>
+    </div>
+  </section>
   </main>
 
 
@@ -384,5 +538,44 @@
     }, 2800);
   })();
 </script>
-<script>document.addEventListener("submit",e=>{e.preventDefault();e.target.reset();alert("Pilot Request Received! Our team will send your 20-row JSONL schema within 24 hours.");});</script></body>
+<script>
+(() => {
+  const form = document.getElementById("vcPilotForm");
+  if (!form) return;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("vcPilotBtn");
+    const status = document.getElementById("vcPilotStatus");
+    status.className = "vc-pilot-status";
+    btn.disabled = true;
+    btn.textContent = "Dispatching Pilot Request...";
+    try {
+      const res = await fetch("/api/pilot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: document.getElementById("email").value,
+          domain: document.getElementById("domain").value,
+          rows: document.getElementById("rows").value,
+          criteria: document.getElementById("brief").value
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        form.reset();
+        status.className = "vc-pilot-status ok";
+        status.innerHTML = "<strong>Pilot Request Confirmed (" + data.id + ")</strong><br>Our Pod Architect will send your NDA and 20-row JSONL calibration schema within 24 hours.";
+      } else {
+        throw new Error(data.error || "Unable to submit request.");
+      }
+    } catch (err) {
+      status.className = "vc-pilot-status err";
+      status.textContent = err.message || "Network error. Please try again.";
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = "Request Free 20-Row Pilot &rarr;";
+    }
+  });
+})();
+</script></body>
 </html>

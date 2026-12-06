@@ -11,6 +11,7 @@ if (fs.existsSync('.env')) {
 
 const loginFn = require('./api/login');
 const consoleFn = require('./api/console');
+const pilotFn = require('./api/pilot');
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
 http.createServer((req, res) => {
@@ -19,6 +20,12 @@ http.createServer((req, res) => {
   res.send = (body) => { res.end(body); };
 
   const url = req.url.split('?')[0];
+  if (url === '/api/pilot' && req.method === 'POST') {
+    let raw = '';
+    req.on('data', chunk => raw += chunk);
+    req.on('end', () => { try { req.body = JSON.parse(raw); } catch { req.body = {}; } pilotFn(req, res); });
+    return;
+  }
   if (url === '/api/login' && req.method === 'POST') {
     let raw = '';
     req.on('data', chunk => raw += chunk);
