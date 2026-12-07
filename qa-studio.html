@@ -21,6 +21,89 @@
   </style>
 </head>
 <body>
+
+<!-- VeriCorpus Institutional Preloader -->
+<style id="vc-preloader-style">
+  #vc-preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #0b0f19;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
+  }
+  #vc-preloader.vc-loaded {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .vc-ring-wrap {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .vc-ring-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(16, 185, 129, 0.14);
+    border-top-color: #10b981;
+    animation: vcSpin 0.85s linear infinite;
+  }
+  .vc-ring-core {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 14px #10b981;
+    animation: vcPulse 1.2s ease-in-out infinite;
+  }
+  .vc-loader-label {
+    font-family: Inter, ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+  .vc-loader-label span {
+    color: #10b981;
+    font-weight: 700;
+  }
+  @keyframes vcSpin { to { transform: rotate(360deg); } }
+  @keyframes vcPulse { 0%, 100% { transform: scale(0.85); opacity: 0.7; } 50% { transform: scale(1.15); opacity: 1; } }
+</style>
+<div id="vc-preloader" aria-hidden="true">
+  <div class="vc-ring-wrap">
+    <div class="vc-ring-outer"></div>
+    <div class="vc-ring-core"></div>
+  </div>
+  <div class="vc-loader-label"><span>VERICORPUS</span> // INITIALIZING POD</div>
+</div>
+<script>
+(() => {
+  const hideLoader = () => {
+    const el = document.getElementById("vc-preloader");
+    if (el && !el.classList.contains("vc-loaded")) {
+      el.classList.add("vc-loaded");
+      setTimeout(() => el.remove(), 400);
+    }
+  };
+  if (document.readyState === "complete") {
+    setTimeout(hideLoader, 220);
+  } else {
+    window.addEventListener("load", () => setTimeout(hideLoader, 220));
+    setTimeout(hideLoader, 1200);
+  }
+})();
+</script>
+
   <div class="tag">VERICORPUS // LAYER-2 AUTOMATED QA ENGINE</div>
   <h1>CSV-to-JSONL Converter &amp; SLA Validator</h1>
   <p style="color:#94a3b8;">Upload any Pod Lead <strong>.csv</strong> or <strong>.jsonl</strong> batch to verify schema keys, deduplicate IDs, and enforce 99%+ IAA SLA.</p>
