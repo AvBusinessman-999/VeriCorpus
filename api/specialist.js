@@ -13,18 +13,10 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const { email, phone, password, domain, credential, ndaAccepted } = req.body || {};
-  if (!email || !String(email).includes('@')) {
-    return res.status(400).json({ error: 'Valid email is required.' });
-  }
-  if (!phone || String(phone).trim().length < 8) {
-    return res.status(400).json({ error: 'Valid phone number is required.' });
-  }
-  if (!password || String(password).length < 8) {
-    return res.status(400).json({ error: 'Password must be at least 8 characters.' });
-  }
-  if (ndaAccepted !== true) {
-    return res.status(400).json({ error: 'Mutual NDA acceptance is mandatory.' });
-  }
+  if (!email || !String(email).includes('@')) return res.status(400).json({ error: 'Valid email is required.' });
+  if (!phone || String(phone).trim().length < 8) return res.status(400).json({ error: 'Valid phone number is required.' });
+  if (!password || String(password).length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+  if (ndaAccepted !== true) return res.status(400).json({ error: 'Mutual NDA acceptance is mandatory.' });
 
   const cleanDomain = String(domain || 'Clinical Pharmacy & Drug Safety').trim();
   const prefix = POD_MAP[cleanDomain] || 'GEN';
