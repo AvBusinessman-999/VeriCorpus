@@ -139,19 +139,7 @@
 
       <div class="form-footer">
         
-        <div style="margin:14px 0;text-align:left;">
-          <label for="vc-domain" style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:6px;">Specialist Pod</label>
-          <select id="vc-domain" style="width:100%;padding:11px 12px;background:#0b0f19;border:1px solid #1e293b;border-radius:8px;color:#f8fafc;font-size:14px;">
-            <option>Clinical Pharmacy &amp; Drug Safety</option>
-            <option>Dental &amp; Surgical Diagnostics</option>
-            <option>Indian Tax &amp; Financial Reasoning</option>
-            <option>Code &amp; Indic Multilingual NLP</option>
-          </select>
-        </div>
-        <div style="margin:14px 0;text-align:left;">
-          <label for="vc-credential" style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:6px;">Rank / Credential</label>
-          <input type="text" id="vc-credential" placeholder="e.g. GPAT AIR 389, NEET MDS, CA Inter AIR" style="width:100%;box-sizing:border-box;padding:11px 12px;background:#0b0f19;border:1px solid #1e293b;border-radius:8px;color:#f8fafc;font-size:14px;" />
-        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:10px 0;"><div style="text-align:left;"><label for="vc-domain" style="display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin-bottom:5px;">Specialist Pod</label><select id="vc-domain" style="width:100%;box-sizing:border-box;padding:10px 12px;background:#0b0f19;border:1px solid #1e293b;border-radius:8px;color:#f8fafc;font-size:13.5px;"><option>Clinical Pharmacy &amp; Drug Safety</option><option>Dental &amp; Surgical Diagnostics</option><option>Indian Tax &amp; Financial Reasoning</option><option>Code &amp; Indic Multilingual NLP</option></select></div><div style="text-align:left;"><label for="vc-credential" style="display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin-bottom:5px;">Rank / Credential</label><input type="text" id="vc-credential" placeholder="GPAT AIR, NEET MDS, CA" style="width:100%;box-sizing:border-box;padding:10px 12px;background:#0b0f19;border:1px solid #1e293b;border-radius:8px;color:#f8fafc;font-size:13.5px;" /></div></div>
         <label style="display:flex;align-items:flex-start;gap:10px;margin:14px 0 16px;font-size:12.5px;line-height:1.45;color:#cbd5e1;text-align:left;cursor:pointer;">
           <input type="checkbox" id="vc-nda" required style="margin-top:3px;accent-color:#10b981;" />
           <span>I accept Mutual NDA <strong>VC-MNDA-v1.0</strong> (Zero-Leakage Pod Isolation, no PII retention, no external AI reuse).</span>
