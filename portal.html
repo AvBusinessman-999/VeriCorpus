@@ -138,10 +138,82 @@
       </div>
 
       <div class="form-footer">
+        
+        <div style="margin:14px 0;text-align:left;">
+          <label for="vc-domain" style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:6px;">Specialist Pod</label>
+          <select id="vc-domain" style="width:100%;padding:11px 12px;background:#0b0f19;border:1px solid #1e293b;border-radius:8px;color:#f8fafc;font-size:14px;">
+            <option>Clinical Pharmacy &amp; Drug Safety</option>
+            <option>Dental &amp; Surgical Diagnostics</option>
+            <option>Indian Tax &amp; Financial Reasoning</option>
+            <option>Code &amp; Indic Multilingual NLP</option>
+          </select>
+        </div>
+        <div style="margin:14px 0;text-align:left;">
+          <label for="vc-credential" style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:6px;">Rank / Credential</label>
+          <input type="text" id="vc-credential" placeholder="e.g. GPAT AIR 389, NEET MDS, CA Inter AIR" style="width:100%;box-sizing:border-box;padding:11px 12px;background:#0b0f19;border:1px solid #1e293b;border-radius:8px;color:#f8fafc;font-size:14px;" />
+        </div>
+        <label style="display:flex;align-items:flex-start;gap:10px;margin:14px 0 16px;font-size:12.5px;line-height:1.45;color:#cbd5e1;text-align:left;cursor:pointer;">
+          <input type="checkbox" id="vc-nda" required style="margin-top:3px;accent-color:#10b981;" />
+          <span>I accept Mutual NDA <strong>VC-MNDA-v1.0</strong> (Zero-Leakage Pod Isolation, no PII retention, no external AI reuse).</span>
+        </label>
+        <div id="vc-portal-status" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.5;text-align:left;"></div>
         <button type="submit" class="submit-btn">Create Specialist Account</button>
         <p>Already vetted? <a href="#">Log in</a> &nbsp;|&nbsp; <a href="qa-studio.html" style="color:#10b981;font-weight:700;">Open QA Studio &rarr;</a></p>
       </div>
     </form>
   </main>
+<script>
+(() => {
+  const btn = document.querySelector(".submit-btn");
+  const form = btn ? btn.closest("form") : null;
+  if (!form || form.dataset.vcPortalBound) return;
+  form.dataset.vcPortalBound = "1";
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const status = document.getElementById("vc-portal-status");
+    const pw = document.getElementById("password").value;
+    const cpw = document.getElementById("confirm-password").value;
+    const nda = document.getElementById("vc-nda").checked;
+
+    const show = (ok, msg) => {
+      status.style.display = "block";
+      status.style.background = ok ? "rgba(16,185,129,0.12)" : "rgba(239,68,68,0.12)";
+      status.style.border = ok ? "1px solid rgba(16,185,129,0.4)" : "1px solid rgba(239,68,68,0.4)";
+      status.style.color = ok ? "#a7f3d0" : "#fca5a5";
+      status.innerHTML = msg;
+    };
+
+    if (pw !== cpw) return show(false, "Passwords do not match.");
+    if (!nda) return show(false, "Accept Mutual NDA VC-MNDA-v1.0 to continue.");
+
+    btn.disabled = true;
+    btn.textContent = "Logging NDA & Isolating Pod...";
+    try {
+      const res = await fetch("/api/specialist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: document.getElementById("email").value,
+          phone: document.getElementById("phone").value,
+          password: pw,
+          domain: document.getElementById("vc-domain").value,
+          credential: document.getElementById("vc-credential").value,
+          ndaAccepted: nda
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "Onboarding failed.");
+      form.reset();
+      show(true, "<strong>NDA Logged (" + data.ndaVersion + ")</strong><br>ID: " + data.specialistId + " &bull; Pod: <strong>" + data.podId + "</strong><br>UTC: " + data.ndaAcceptedAt);
+    } catch (err) {
+      show(false, err.message || "Network error. Run node dev-server.js on localhost:3000.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Create Specialist Account";
+    }
+  });
+})();
+</script>
 </body>
 </html>
