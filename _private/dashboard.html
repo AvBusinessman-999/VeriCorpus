@@ -151,6 +151,59 @@
   </header>
 
   <main class="main-content">
+<section id="vc-security-view" class="projects-section" style="display:none;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+    <div><h3 style="margin:0;">Security &amp; Zero-Leakage NDA Protocol</h3><p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">Active compliance posture, POD isolation rules, and VC-MNDA-v1.0 enforcement.</p></div>
+    <button class="btn-secondary vc-back-btn" style="cursor:pointer;">&larr; Back to Sprints</button>
+  </div>
+  <div class="projects-grid">
+    <div class="vc-set-card">
+      <strong style="color:#10b981;font-size:12px;letter-spacing:.06em;text-transform:uppercase;">Active Agreement</strong>
+      <h4 style="margin:6px 0 8px;color:#f8fafc;">Mutual NDA VC-MNDA-v1.0</h4>
+      <p style="margin:0 0 12px;font-size:13px;color:#94a3b8;">Every specialist signs with server-side UTC timestamp and scrypt-hashed credentials before receiving any calibration batch.</p>
+      <span class="card-tag">Enforced &bull; Server Timestamped</span>
+    </div>
+    <div class="vc-set-card">
+      <strong style="color:#10b981;font-size:12px;letter-spacing:.06em;text-transform:uppercase;">Data Hygiene</strong>
+      <h4 style="margin:6px 0 8px;color:#f8fafc;">Strict POD &amp; PII Isolation</h4>
+      <p style="margin:0 0 12px;font-size:13px;color:#94a3b8;">Client names are stripped into scoped IDs (POD-RX, POD-DEN, POD-TAX, POD-CODE). Public LLM pasting is strictly prohibited.</p>
+      <span class="card-tag">Zero-Leakage &bull; Active</span>
+    </div>
+    <div class="vc-set-card">
+      <strong style="color:#10b981;font-size:12px;letter-spacing:.06em;text-transform:uppercase;">Quick Action</strong>
+      <h4 style="margin:6px 0 8px;color:#f8fafc;">Pod Onboarding NDA Summary</h4>
+      <p style="margin:0 0 12px;font-size:13px;color:#94a3b8;">Copy the standard confidentiality reminder for Pod Lead &amp; Annotator onboarding messages.</p>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="vc-copy-nda" class="vc-save-btn">Copy NDA Clause</button>
+        <span id="vc-nda-copied" style="font-size:12.5px;color:#10b981;opacity:0;transition:opacity .25s ease;">Copied!</span>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="vc-support-view" class="projects-section" style="display:none;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+    <div><h3 style="margin:0;">Founder Operations &amp; SLA Support</h3><p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">Sprint escalation runbooks, IAA dispute protocol, and payout verification.</p></div>
+    <button class="btn-secondary vc-back-btn" style="cursor:pointer;">&larr; Back to Sprints</button>
+  </div>
+  <div class="projects-grid">
+    <div class="vc-set-card">
+      <strong style="color:#10b981;font-size:12px;letter-spacing:.06em;text-transform:uppercase;">SLA Incident Runbook</strong>
+      <h4 style="margin:6px 0 8px;color:#f8fafc;">IAA Drops Below 99.0%</h4>
+      <p style="margin:0;font-size:13px;color:#94a3b8;">1. Pause batch export.<br>2. Route flagged rows to Domain Pod Lead.<br>3. Update rubric edge-case notes &amp; re-verify before client delivery.</p>
+    </div>
+    <div class="vc-set-card">
+      <strong style="color:#10b981;font-size:12px;letter-spacing:.06em;text-transform:uppercase;">Zero-Capital Payout Rule</strong>
+      <h4 style="margin:6px 0 8px;color:#f8fafc;">48-Hour Milestone Settlement</h4>
+      <p style="margin:0;font-size:13px;color:#94a3b8;">Release UPI/IMPS payouts within 48 hours of client batch acceptance. Rejected rows failing Pod Lead audit twice remain unpaid until fixed.</p>
+    </div>
+    <div class="vc-set-card">
+      <strong style="color:#10b981;font-size:12px;letter-spacing:.06em;text-transform:uppercase;">Direct Escalation</strong>
+      <h4 style="margin:6px 0 8px;color:#f8fafc;">Founder &amp; Infrastructure Ops</h4>
+      <p style="margin:0 0 10px;font-size:13px;color:#94a3b8;">Console Host: Vercel Serverless + Supabase Vault<br>Primary Ops: founder@vericorpus.ai</p>
+      <span class="card-tag">Response SLA &bull; &lt; 2 Hours</span>
+    </div>
+  </div>
+</section>
 <section id="vc-settings-view" class="projects-section" style="display:none;">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
     <div><h3 style="margin:0;">Founder Console Settings</h3><p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">Configure pod isolation, IAA quality gates, and console preferences.</p></div>
