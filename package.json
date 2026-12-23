@@ -1,0 +1,12 @@
+{
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^8.57.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write \"api/**/*.js\" dev-server.js"
+  }
+}
