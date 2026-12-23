@@ -8,6 +8,19 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="dashboard.css">
+<style>
+.nav-group a{transition:all .22s cubic-bezier(.16,1,.3,1);border-left:3px solid transparent}
+.nav-group a:hover{background:rgba(16,185,129,.1);color:#ecfdf5;border-left-color:#10b981;transform:translateX(4px)}
+.nav-group a.vc-active{background:rgba(16,185,129,.15);color:#10b981;border-left-color:#10b981;font-weight:600}
+.vc-set-card{background:rgba(15,23,42,.75);border:1px solid rgba(30,41,59,.9);border-radius:12px;padding:18px 20px;transition:all .25s ease}
+.vc-set-card:hover{border-color:rgba(16,185,129,.55);box-shadow:0 8px 24px rgba(16,185,129,.08);transform:translateY(-2px)}
+.vc-toggle{appearance:none;width:42px;height:22px;background:#1e293b;border-radius:999px;position:relative;cursor:pointer;transition:background .25s ease;flex-shrink:0}
+.vc-toggle::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:#94a3b8;border-radius:50%;transition:all .25s ease}
+.vc-toggle:checked{background:#10b981}
+.vc-toggle:checked::after{left:23px;background:#022c22}
+.vc-save-btn{background:linear-gradient(135deg,#10b981,#059669);color:#022c22;font-weight:700;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;transition:all .22s ease}
+.vc-save-btn:hover{filter:brightness(1.1);box-shadow:0 0 18px rgba(16,185,129,.35);transform:translateY(-1px)}
+</style>
 </head>
 <body>
 
@@ -138,6 +151,47 @@
   </header>
 
   <main class="main-content">
+<section id="vc-settings-view" class="projects-section" style="display:none;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+    <div><h3 style="margin:0;">Founder Console Settings</h3><p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">Configure pod isolation, IAA quality gates, and console preferences.</p></div>
+    <button id="vc-back-overview" class="btn-secondary" style="cursor:pointer;">&larr; Back to Sprints</button>
+  </div>
+  <div class="projects-grid">
+    <div class="vc-set-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <div><strong style="color:#f8fafc;font-size:14.5px;">99.0% IAA Auto-Gate</strong><p style="margin:3px 0 0;font-size:12.5px;color:#94a3b8;">Block batch export until Pod Lead adjudication clears 99% agreement.</p></div>
+        <input type="checkbox" class="vc-toggle" id="set-iaa" checked>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div><strong style="color:#f8fafc;font-size:14.5px;">Blind Dual-Annotation</strong><p style="margin:3px 0 0;font-size:12.5px;color:#94a3b8;">Hide A1 outputs from A2 inside isolated POD workspaces.</p></div>
+        <input type="checkbox" class="vc-toggle" id="set-blind" checked>
+      </div>
+    </div>
+    <div class="vc-set-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <div><strong style="color:#f8fafc;font-size:14.5px;">Zero-Leakage NDA Lock (VC-MNDA-v1.0)</strong><p style="margin:3px 0 0;font-size:12.5px;color:#94a3b8;">Require signed NDA timestamp before issuing POD credentials.</p></div>
+        <input type="checkbox" class="vc-toggle" id="set-nda" checked>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div><strong style="color:#f8fafc;font-size:14.5px;">Webhook Pilot &amp; Signup Pings</strong><p style="margin:3px 0 0;font-size:12.5px;color:#94a3b8;">Instant alert on new enterprise pilot or ranker onboarding.</p></div>
+        <input type="checkbox" class="vc-toggle" id="set-webhook" checked>
+      </div>
+    </div>
+    <div class="vc-set-card">
+      <strong style="color:#f8fafc;font-size:14.5px;display:block;margin-bottom:6px;">Default Calibration Batch Size</strong>
+      <p style="margin:0 0 12px;font-size:12.5px;color:#94a3b8;">Standard rows required to qualify a new Pod Lead or Annotator.</p>
+      <select id="set-cal-rows" style="width:100%;padding:10px 12px;background:#0b0f19;border:1px solid #1e293b;border-radius:8px;color:#f8fafc;font-size:13.5px;margin-bottom:14px;">
+        <option value="10" selected>10 Rows (Standard Gate)</option>
+        <option value="15">15 Rows (Complex Clinical/Tax)</option>
+        <option value="20">20 Rows (Enterprise Custom Pilot)</option>
+      </select>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button id="vc-save-settings" class="vc-save-btn">Save Configuration</button>
+        <span id="vc-set-msg" style="font-size:12.5px;color:#10b981;opacity:0;transition:opacity .25s ease;">Saved to console state.</span>
+      </div>
+    </div>
+  </div>
+</section>
     <section class="projects-section">
       <h3>Active Dataset Sprints</h3>
       <div class="projects-grid">
@@ -257,6 +311,35 @@
       item.style.border = "1px solid #10b981";
       item.style.borderRadius = "8px";
     };
+  });
+})();
+</script>
+<script>
+(()=>{
+  const links=[...document.querySelectorAll(".nav-group a")];
+  const setLink=links.find(a=>a.textContent.trim()==="Settings");
+  const sprints=document.querySelector("main.main-content > section.projects-section:not(#vc-settings-view)");
+  const settings=document.getElementById("vc-settings-view");
+  const backBtn=document.getElementById("vc-back-overview");
+  const saveBtn=document.getElementById("vc-save-settings");
+  const msg=document.getElementById("vc-set-msg");
+  const saved=JSON.parse(localStorage.getItem("vc_console_settings")||"{}");
+  ["set-iaa","set-blind","set-nda","set-webhook"].forEach(id=>{if(typeof saved[id]==="boolean")document.getElementById(id).checked=saved[id];});
+  if(saved.calRows)document.getElementById("set-cal-rows").value=saved.calRows;
+  function showSettings(e){if(e)e.preventDefault();if(sprints)sprints.style.display="none";settings.style.display="block";links.forEach(l=>l.classList.remove("vc-active"));if(setLink)setLink.classList.add("vc-active");}
+  function showSprints(e){if(e)e.preventDefault();settings.style.display="none";if(sprints)sprints.style.display="block";links.forEach(l=>l.classList.remove("vc-active"));}
+  if(setLink)setLink.addEventListener("click",showSettings);
+  if(backBtn)backBtn.addEventListener("click",showSprints);
+  links.filter(a=>a!==setLink).forEach(a=>a.addEventListener("click",showSprints));
+  if(saveBtn)saveBtn.addEventListener("click",()=>{
+    localStorage.setItem("vc_console_settings",JSON.stringify({
+      "set-iaa":document.getElementById("set-iaa").checked,
+      "set-blind":document.getElementById("set-blind").checked,
+      "set-nda":document.getElementById("set-nda").checked,
+      "set-webhook":document.getElementById("set-webhook").checked,
+      calRows:document.getElementById("set-cal-rows").value
+    }));
+    msg.style.opacity="1";setTimeout(()=>msg.style.opacity="0",2200);
   });
 })();
 </script>
