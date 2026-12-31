@@ -31,6 +31,7 @@ http.createServer((req, res) => {
 
   const url = req.url.split('?')[0];
   if (url === '/api/login' && req.method === 'POST') return runJsonPost(req, res, loginFn);
+  if (url === '/api/records') return require('./api/records')(req, res);
   if (url === '/api/pilot' && req.method === 'POST') return runJsonPost(req, res, pilotFn);
   if (url === '/api/specialist' && req.method === 'POST') return runJsonPost(req, res, specialistFn);
   if (url === '/api/console' || url === '/console' || url === '/dashboard.html') return consoleFn(req, res);
